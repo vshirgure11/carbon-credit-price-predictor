@@ -12,30 +12,32 @@ st.set_page_config(page_title="Carbon Credit Price Predictor", page_icon="🌱",
 
 st.markdown("""
 <style>
-[data-testid="stAppViewContainer"] { background: #f8faf8; }
-[data-testid="stSidebar"] { background: #1a4731; color: white; }
+[data-testid="stAppViewContainer"] { background: #ffffff; color: #1a1a1a; }
+[data-testid="stSidebar"] { background: #1a4731; }
 [data-testid="stSidebar"] * { color: white !important; }
 [data-testid="stSidebar"] .stSelectbox > div > div { background: #2d6a4f; border: 1px solid #52b788; }
-[data-testid="stSidebar"] .stSlider > div { color: white; }
+.stTabs [data-baseweb="tab"] { color: #1a1a1a !important; font-weight: 500; }
+.stTabs [data-baseweb="tab"][aria-selected="true"] { color: #1a4731 !important; border-bottom: 2px solid #1a4731; }
+p, h1, h2, h3, h4, label, div { color: #1a1a1a; }
 .header-box {
     background: linear-gradient(135deg, #1a4731 0%, #2d6a4f 100%);
-    padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem; color: white;
+    padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem;
 }
 .badge {
     background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
     padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem;
-    display: inline-block; margin: 0.2rem; color: white;
+    display: inline-block; margin: 0.2rem; color: white !important;
 }
-.badge span { color: #74c69d; font-weight: bold; }
+.badge span { color: #74c69d !important; font-weight: bold; }
 .metric-card {
     background: white; border-radius: 10px; padding: 1.2rem;
     border-left: 4px solid #2d6a4f;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 1rem;
 }
-.metric-card h3 { color: #666; font-size: 0.7rem; text-transform: uppercase;
+.metric-card h3 { color: #666 !important; font-size: 0.7rem; text-transform: uppercase;
     letter-spacing: 1px; margin: 0 0 0.3rem 0; }
-.metric-card h2 { color: #1a4731; font-size: 1.6rem; font-weight: bold; margin: 0; }
-.metric-card p { color: #888; font-size: 0.72rem; margin: 0.2rem 0 0 0; }
+.metric-card h2 { color: #1a4731 !important; font-size: 1.6rem; font-weight: bold; margin: 0; }
+.metric-card p { color: #888 !important; font-size: 0.72rem; margin: 0.2rem 0 0 0; }
 .section-label {
     font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2px;
     font-weight: bold; margin: 1rem 0 0.4rem 0; color: #74c69d !important;
@@ -46,6 +48,11 @@ st.markdown("""
 }
 .ref-box p { margin: 0.2rem 0; font-size: 0.8rem; color: #a8d5b5 !important; }
 .ref-box span { color: white !important; font-weight: bold; }
+.section-title {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px;
+    font-weight: bold; color: #2d6a4f !important; margin: 1rem 0 0.5rem 0;
+    border-bottom: 2px solid #2d6a4f; padding-bottom: 0.3rem;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -70,7 +77,8 @@ st.markdown(f"""
     <div style="font-size:0.7rem;color:#74c69d;letter-spacing:2px;margin-bottom:0.5rem;">
         🌱 CARBON MARKETS · ML PRICE ENGINE
     </div>
-    <h1 style="margin:0 0 0.5rem 0;font-size:2rem;">Carbon Credit Price Predictor</h1>
+    <h1 style="margin:0 0 0.5rem 0;font-size:2rem;color:white !important;">
+        Carbon Credit Price Predictor</h1>
     <p style="color:#a8d5b5;margin:0 0 1rem 0;font-size:0.85rem;">
         Machine-learning model trained on a synthetic dataset reflecting real market dynamics.
         Prices are <em>illustrative</em> — not market quotes or financial advice.
@@ -102,7 +110,6 @@ with st.sidebar:
     ccp_label = st.checkbox("Has CCP (Core Carbon Principles) label")
     cobenefit = st.slider("Co-benefit Score (1 = Minimal · 5 = Exceptional)", 1, 5, 3)
 
-    # Reference medians
     type_med = data[data["project_type"] == project_type]["price_usd_per_t"].median()
     country_med = data[data["country"] == country]["price_usd_per_t"].median()
     standard_med = data[data["standard"] == standard]["price_usd_per_t"].median()
@@ -155,7 +162,8 @@ with tab1:
                 <p>Price × Volume</p></div>""", unsafe_allow_html=True)
 
         st.markdown("---")
-        st.markdown("**HOW YOUR PREDICTION COMPARES TO ALL PROJECT TYPES**")
+        st.markdown('<div class="section-title">HOW YOUR PREDICTION COMPARES</div>',
+                    unsafe_allow_html=True)
         med = data.groupby("project_type")["price_usd_per_t"].median().sort_values().reset_index()
         colors = ["#1a4731" if p == project_type else "#95d5b2" for p in med["project_type"]]
         fig = go.Figure(go.Bar(
@@ -167,27 +175,33 @@ with tab1:
                       annotation_text=f"Your: ${price:.2f}")
         fig.update_layout(xaxis_type="log", height=380,
                           xaxis_title="USD per tCO₂ (log scale)", yaxis_title="",
-                          plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+                          plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                          font=dict(color="#1a1a1a"))
         st.plotly_chart(fig, use_container_width=True)
     else:
         st.markdown("""
         <div style="text-align:center;padding:3rem;">
             <div style="font-size:3rem;">🌱</div>
-            <h3>Configure your project in the sidebar</h3>
-            <p style="color:#888;">Select all details then click <b>🎯 Predict Price</b></p>
+            <h3 style="color:#1a1a1a !important;">Configure your project in the sidebar</h3>
+            <p style="color:#666;">Select all details then click <b>🎯 Predict Price</b></p>
         </div>""", unsafe_allow_html=True)
-        st.markdown("**MARKET SNAPSHOT — MEDIAN BY PROJECT TYPE**")
+        st.markdown('<div class="section-title">MARKET SNAPSHOT — MEDIAN BY PROJECT TYPE</div>',
+                    unsafe_allow_html=True)
         med = data.groupby("project_type")["price_usd_per_t"].median().sort_values().reset_index()
         fig = px.bar(med, x="price_usd_per_t", y="project_type", orientation="h",
                      log_x=True, color="price_usd_per_t", color_continuous_scale="Greens",
-                     labels={"price_usd_per_t": "USD per tCO₂ (log)", "project_type": ""})
-        fig.update_layout(coloraxis_showscale=False, height=350,
-                          plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+                     labels={"price_usd_per_t": "USD per tCO₂ (log)", "project_type": ""},
+                     text=[f"${v:.1f}" for v in med["price_usd_per_t"]])
+        fig.update_traces(textposition="outside")
+        fig.update_layout(coloraxis_showscale=False, height=380,
+                          plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                          font=dict(color="#1a1a1a"))
         st.plotly_chart(fig, use_container_width=True)
 
 # ── TAB 2: MARKET CONTEXT ─────────────────────────────────────────────────────
 with tab2:
-    st.markdown("**MEDIAN PRICE BY STANDARD**")
+    st.markdown('<div class="section-title">MEDIAN PRICE BY STANDARD</div>',
+                unsafe_allow_html=True)
     std_med = data.groupby("standard")["price_usd_per_t"].median().sort_values().reset_index()
     fig2 = px.bar(std_med, x="standard", y="price_usd_per_t",
                   color="price_usd_per_t", color_continuous_scale="Greens",
@@ -195,23 +209,26 @@ with tab2:
                   text=[f"${v:.2f}" for v in std_med["price_usd_per_t"]])
     fig2.update_traces(textposition="outside")
     fig2.update_layout(coloraxis_showscale=False,
-                       plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+                       plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                       font=dict(color="#1a1a1a"))
     st.plotly_chart(fig2, use_container_width=True)
 
-    st.markdown("**PRICE TREND BY VINTAGE YEAR**")
+    st.markdown('<div class="section-title">PRICE TREND BY VINTAGE YEAR</div>',
+                unsafe_allow_html=True)
     sub = data[data["project_type"] == project_type]
     trend = sub.groupby("vintage_year")["price_usd_per_t"].median().reset_index()
     fig3 = px.line(trend, x="vintage_year", y="price_usd_per_t", markers=True,
                    title=f"{project_type}", color_discrete_sequence=["#2d6a4f"])
-    fig3.update_layout(plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+    fig3.update_layout(plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                       font=dict(color="#1a1a1a"))
     st.plotly_chart(fig3, use_container_width=True)
 
 # ── TAB 3: COUNTRY MAP ────────────────────────────────────────────────────────
 with tab3:
-    st.markdown("**MEDIAN PRICE BY COUNTRY (CHOROPLETH)**")
+    st.markdown('<div class="section-title">MEDIAN PRICE BY COUNTRY (CHOROPLETH)</div>',
+                unsafe_allow_html=True)
     country_data = data.groupby("country")["price_usd_per_t"].median().reset_index()
     country_data.columns = ["country", "median_price"]
-
     COUNTRY_ISO = {
         "Brazil": "BRA", "Indonesia": "IDN", "India": "IND", "Kenya": "KEN",
         "Peru": "PER", "Colombia": "COL", "Vietnam": "VNM", "China": "CHN",
@@ -220,7 +237,6 @@ with tab3:
         "Philippines": "PHL", "Bangladesh": "BGD", "Iceland": "ISL",
     }
     country_data["iso"] = country_data["country"].map(COUNTRY_ISO)
-
     fig_map = px.choropleth(
         country_data, locations="iso", color="median_price",
         hover_name="country",
@@ -232,11 +248,12 @@ with tab3:
         geo=dict(showframe=False, showcoastlines=True, projection_type="natural earth"),
         coloraxis_colorbar=dict(title="USD/tCO₂"),
         margin=dict(l=0, r=0, t=0, b=0), height=400,
-        paper_bgcolor="rgba(0,0,0,0)"
+        paper_bgcolor="rgba(0,0,0,0)", font=dict(color="#1a1a1a")
     )
     st.plotly_chart(fig_map, use_container_width=True)
 
-    st.markdown("**COUNTRY MEDIAN PRICE RANKING**")
+    st.markdown('<div class="section-title">COUNTRY MEDIAN PRICE RANKING</div>',
+                unsafe_allow_html=True)
     cty = data.groupby("country")["price_usd_per_t"].median().sort_values(
         ascending=False).reset_index()
     fig_cty = px.bar(cty, x="country", y="price_usd_per_t",
@@ -245,7 +262,8 @@ with tab3:
                      labels={"price_usd_per_t": "USD per tCO₂", "country": ""})
     fig_cty.update_traces(textposition="outside")
     fig_cty.update_layout(coloraxis_showscale=False,
-                          plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+                          plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                          font=dict(color="#1a1a1a"))
     st.plotly_chart(fig_cty, use_container_width=True)
 
     with st.expander("🗂️ Country raw data table"):
@@ -255,7 +273,8 @@ with tab3:
 
 # ── TAB 4: EXPLORER ───────────────────────────────────────────────────────────
 with tab4:
-    st.markdown("**INTERACTIVE DATA EXPLORER**")
+    st.markdown('<div class="section-title">INTERACTIVE DATA EXPLORER</div>',
+                unsafe_allow_html=True)
     st.caption("Filter and explore the synthetic training dataset.")
     col1, col2 = st.columns(2)
     with col1:
@@ -286,21 +305,24 @@ with tab4:
                             nbins=60, log_y=log_scale, title="Price Distribution",
                             color_discrete_sequence=px.colors.sequential.Greens_r,
                             labels={"price_usd_per_t": "Price (USD/tCO₂)"})
-        fig5.update_layout(plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+        fig5.update_layout(plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                           font=dict(color="#1a1a1a"))
         st.plotly_chart(fig5, use_container_width=True)
     with col2:
         fig6 = px.scatter(filtered, x="cobenefit_score", y="price_usd_per_t",
                           color="project_type", log_y=log_scale, opacity=0.6,
                           title="Co-benefit Score vs Price",
                           color_discrete_sequence=px.colors.sequential.Greens_r)
-        fig6.update_layout(plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+        fig6.update_layout(plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                           font=dict(color="#1a1a1a"))
         st.plotly_chart(fig6, use_container_width=True)
 
 # ── TAB 5: MODEL DETAILS ─────────────────────────────────────────────────────
 with tab5:
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown("**MODEL COMPARISON — ALL CANDIDATES**")
+        st.markdown('<div class="section-title">MODEL COMPARISON — ALL CANDIDATES</div>',
+                    unsafe_allow_html=True)
         models = list(metrics["results"].keys())
         mapes = [metrics["results"][m]["MAPE_%"] for m in models]
         r2s = [metrics["results"][m]["R2"] for m in models]
@@ -312,11 +334,13 @@ with tab5:
                               marker_color=["#95d5b2", "#95d5b2", "#52b788"],
                               text=[f"{v:.3f}" for v in r2s], textposition="outside"))
         fig7.update_layout(barmode="group", height=350,
-                           plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
+                           plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                           font=dict(color="#1a1a1a"))
         st.plotly_chart(fig7, use_container_width=True)
 
     with col2:
-        st.markdown("**WINNER: HIST GRADIENT BOOSTING**")
+        st.markdown('<div class="section-title">WINNER: HIST GRADIENT BOOSTING</div>',
+                    unsafe_allow_html=True)
         best = metrics["results"][metrics["best_model"]]
         m1, m2 = st.columns(2)
         m1.metric("R² Score", f"{best['R2']:.4f}", "Variance explained")
@@ -331,7 +355,7 @@ with tab5:
     st.markdown("---")
     st.info("""
     **Notes:**
-    - Target trained as log(price) — handles extreme right-skew (DAC = $500 vs wind = $1.5).
+    - Target trained as log(price) — handles extreme right-skew.
     - Data is 100% synthetic — illustrative prices, not real market quotes.
     - High R² expected because model recovers the data generation rules.
     - Not financial advice.
